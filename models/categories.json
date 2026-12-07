@@ -1,0 +1,19 @@
+﻿{
+  "0": {"name": "Nightwear", "emoji": "🌙"},
+  "1": {"name": "Garment Lower body", "emoji": "👖"},
+  "2": {"name": "Underwear", "emoji": "🩲"},
+  "3": {"name": "Shoes", "emoji": "👟"},
+  "4": {"name": "Accessories", "emoji": "🧣"},
+  "5": {"name": "Garment Full body", "emoji": "👗"},
+  "6": {"name": "Garment Upper body", "emoji": "👕"},
+  "7": {"name": "Swimwear", "emoji": "🩱"},
+  "8": {"name": "Socks & Tights", "emoji": "🧦"},
+  "9": {"name": "Other (unclassified)", "emoji": "📦"},
+  "10": {"name": "Items", "emoji": "🎁"},
+  "11": {"name": "Bags", "emoji": "👜"},
+  "12": {"name": "Cosmetic", "emoji": "💄"},
+  "13": {"name": "Stationery", "emoji": "✏️"},
+  "14": {"name": "Garment & shoe care", "emoji": "🧴"},
+  "15": {"name": "Interior textile", "emoji": "🛋️"},
+  "16": {"name": "Fun", "emoji": "🎈"}
+}

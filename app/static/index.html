@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Behaviora</title>
+<style>
+:root {
+  --bg: #fbf9f5;
+  --surface: #ffffff;
+  --surface-tint: #f2efe9;
+  --ink: #1a1917;
+  --muted: #5c5852;
+  --line: #e3ded4;
+  --accent: #15803d;
+  --accent-ink: #ffffff;
+  --badge-bg: #dcfce7;
+  --badge-ink: #166534;
+
+  --hi: #16a34a;
+  --mid: #eab308;
+  --lo: #dc2626;
+
+  --display: "Space Grotesk", "Trebuchet MS", "Segoe UI", sans-serif;
+  --sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212;
+    --surface: #1c1c1c;
+    --surface-tint: #262626;
+    --ink: #f5f3ef;
+    --muted: #a39e95;
+    --line: #33312e;
+    --accent: #34d399;
+    --accent-ink: #0a1f16;
+    --badge-bg: #143326;
+    --badge-ink: #6ee7b7;
+
+    --hi: #22c55e;
+    --mid: #facc15;
+    --lo: #f87171;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121212;
+  --surface: #1c1c1c;
+  --surface-tint: #262626;
+  --ink: #f5f3ef;
+  --muted: #a39e95;
+  --line: #33312e;
+  --accent: #34d399;
+  --accent-ink: #0a1f16;
+  --badge-bg: #143326;
+  --badge-ink: #6ee7b7;
+
+  --hi: #22c55e;
+  --mid: #facc15;
+  --lo: #f87171;
+  color-scheme: dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--sans);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Header Strip */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 13px clamp(16px, 4vw, 36px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  color: var(--accent);
+}
+
+.bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.seg {
+  display: inline-flex;
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.seg button {
+  border: 0;
+  background: transparent;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.seg button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.ghost-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--mono);
+  font-size: 12px;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.ghost-btn:hover {
+  border-color: var(--accent);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+}
+
+/* Main Workspace */
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 4vw, 36px) 64px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 5px 12px;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.back-link:hover {
+  border-color: var(--accent);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+}
+
+h1 {
+  margin: 0;
+  font: 700 clamp(26px, 3.6vw, 38px)/1.12 var(--display);
+  letter-spacing: -0.025em;
+}
+
+.summary-chip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 16px;
+  text-align: right;
+}
+
+.summary-chip .k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.summary-chip .v {
+  font: 700 22px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Overview Structure: Top 3 Spotlight + 2-Column Grid */
+.section-label {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.spot-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 18px;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.spot-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: var(--surface-tint);
+}
+
+.spot-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.spot-emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.spot-rank {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--badge-ink);
+  background: var(--badge-bg);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.spot-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 17px;
+  margin-top: 8px;
+}
+
+.spot-score {
+  font: 700 28px/1.05 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.spot-foot {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.two-col-cats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.compact-cat {
+  display: grid;
+  grid-template-columns: 36px 1fr 90px 64px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 16px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.compact-cat:hover {
+  border-color: var(--accent);
+  background: var(--surface-tint);
+}
+
+.compact-cat.zero {
+  opacity: 0.72;
+}
+
+.c-em {
+  font-size: 20px;
+  text-align: center;
+}
+
+.c-title {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.c-sub {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.c-val {
+  text-align: right;
+  font: 700 18px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail {
+  height: 7px;
+  background: var(--surface-tint);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.rail > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* Category View Structure: Asymmetric 2-Column Split */
+.cat-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.panel-box h2 {
+  margin: 0 0 12px;
+  font: 700 15px/1.25 var(--display);
+}
+
+.band-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.band-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--surface-tint);
+}
+
+.band-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.band-dot i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.band-num {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.customer-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.cust-item {
+  display: grid;
+  grid-template-columns: 54px 1fr minmax(130px, 38%);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  padding: 12px 18px;
+}
+
+.cust-item:last-child {
+  border-bottom: 0;
+}
+
+button.cust-item:hover {
+  background: var(--surface-tint);
+}
+
+.cust-item.head {
+  background: var(--surface-tint);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.hash-id {
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+
+.score-pair {
+  display: grid;
+  grid-template-columns: 1fr 50px;
+  gap: 10px;
+  align-items: center;
+}
+
+.score-pair b {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Drawer */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 50;
+}
+
+.backdrop[hidden] {
+  display: none;
+}
+
+.sheet {
+  width: min(450px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  padding: calc(22px + env(safe-area-inset-top, 0px)) 22px calc(28px + env(safe-area-inset-bottom, 0px));
+  animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+  from { transform: translateX(18px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.sheet-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sheet-top h2 {
+  margin: 0;
+  font: 700 22px/1.15 var(--display);
+}
+
+.x-btn {
+  border: 1px solid var(--line);
+  background: var(--surface-tint);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.id-pill {
+  font-family: var(--mono);
+  font-size: 12px;
+  word-break: break-all;
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 14px 0 10px;
+}
+
+.outline-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.outline-btn:hover {
+  border-color: var(--accent);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+}
+
+.banner-prob {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+}
+
+.banner-prob .big-n {
+  font: 700 30px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-tile {
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.stat-tile.full-span {
+  grid-column: 1 / -1;
+}
+
+.stat-tile span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.stat-tile b {
+  font: 700 18px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.notice {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.notice.err {
+  color: var(--lo);
+}
+
+.pulse {
+  height: 52px;
+  margin: 12px 18px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--surface-tint), var(--line), var(--surface-tint));
+  background-size: 200% 100%;
+  animation: pulseMove 1.2s linear infinite;
+}
+
+@keyframes pulseMove {
+  to { background-position: -200% 0; }
+}
+
+@media (max-width: 920px) {
+  .spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+  .cat-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .two-col-cats {
+    grid-template-columns: 1fr;
+  }
+  .compact-cat {
+    grid-template-columns: 32px 1fr 68px;
+    row-gap: 8px;
+  }
+  .compact-cat .rail {
+    grid-column: 1 / -1;
+    order: 5;
+  }
+  .cust-item {
+    grid-template-columns: 42px 1fr minmax(100px, 42%);
+    padding: 11px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span>Behaviora</span>
+    </div>
+    <div class="bar-actions">
+      <div class="seg" role="group" aria-label="Last purchase window" id="seg"></div>
+      <button class="ghost-btn" id="themeBtn" type="button" aria-label="Switch theme">Theme</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div id="crumbBox"></div>
+      <h1 id="title">Behaviora</h1>
+    </div>
+    <div class="summary-chip" id="summaryChip"></div>
+  </div>
+  <div id="main" aria-live="polite"></div>
+</main>
+
+<div class="backdrop" id="ov" hidden>
+  <aside class="sheet" id="dr" role="dialog" aria-modal="true" aria-label="Customer details"></aside>
+</div>
+
+<script>
+// Probability bands. Tune to match your model's score spread.
+const HI = 0.30, MID = 0.15;
+const WINDOWS = [[7, "7 days"], [30, "30 days"], [90, "90 days"]];
+const ALL = 180; // widest window the API accepts; keeps every category listed
+
+let days = 30, cats = [], view = null, list = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+const pct = p => Math.round(p * 100) + "%";
+const tone = p => p >= HI ? "var(--hi)" : p >= MID ? "var(--mid)" : "var(--lo)";
+const shortId = id => id.slice(0, 8) + "…";
+const rail = p => `<div class="rail"><i style="width:${p > 0 ? Math.max(3, p * 100) : 0}%;background:${tone(p)}"></i></div>`;
+
+function initTheme() {
+  const saved = localStorage.getItem("behaviora_theme");
+  if (saved === "light" || saved === "dark") {
+    document.documentElement.setAttribute("data-theme", saved);
+  }
+  syncThemeText();
+}
+
+function syncThemeText() {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme: dark)").matches);
+  $("themeBtn").textContent = isDark ? "Light" : "Dark";
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme: dark)").matches);
+  const next = isDark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("behaviora_theme", next);
+  syncThemeText();
+}
+
+async function api(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status === 404 ? "Not found" : "Server returned " + r.status);
+  return r.json();
+}
+
+function fail(e, retry) {
+  $("main").innerHTML = `<div class="notice err">Couldn’t load data: ${esc(e.message)}.<br><br><button class="outline-btn" id="retry">Try again</button></div>`;
+  $("retry").onclick = retry;
+}
+
+function loading() {
+  $("main").innerHTML = '<div class="panel-box"><div class="pulse"></div><div class="pulse"></div><div class="pulse"></div></div>';
+}
+
+function drawSeg() {
+  $("seg").innerHTML = WINDOWS.map(([d, l]) =>
+    `<button class="${d === days ? "on" : ""}" data-d="${d}" aria-pressed="${d === days}">${l}</button>`
+  ).join("");
+}
+
+async function load() {
+  drawSeg();
+  loading();
+  try {
+    const reqs = [api(`/api/categories?days=${days}`)];
+    if (days < ALL) reqs.push(api(`/api/categories?days=${ALL}`));
+    const [cur, full] = await Promise.all(reqs);
+    const byId = new Map(cur.map(c => [c.id, c]));
+    cats = (full || cur).map(a => byId.get(a.id) || {
+      id: a.id, name: a.name, emoji: a.emoji, avg_probability: 0, buyers: 0
+    }).sort((a, b) => (b.buyers > 0) - (a.buyers > 0) || b.avg_probability - a.avg_probability);
+
+    if (view) view = cats.find(c => c.id === view.id) || null;
+    view ? await showCategory() : showOverview();
+  } catch (e) {
+    fail(e, load);
+  }
+}
+
+function showOverview() {
+  $("crumbBox").innerHTML = "";
+  $("title").textContent = "Behaviora";
+  const totalBuyers = cats.reduce((acc, c) => acc + c.buyers, 0);
+
+  $("summaryChip").innerHTML = `<span class="k">Total buyers (${days}d)</span><span class="v">${totalBuyers.toLocaleString("en-US")}</span>`;
+
+  const topThree = cats.slice(0, 3);
+  const rest = cats.slice(3);
+
+  $("main").innerHTML = `
+    <p class="section-label">Top categories</p>
+    <div class="spotlight-grid">
+      ${topThree.map((c, i) => {
+        const z = c.buyers === 0;
+        return `<button class="spot-card" data-v="${c.id}" style="border-top-color:${z ? "var(--line)" : tone(c.avg_probability)}">
+          <div>
+            <div class="spot-top">
+              <span class="spot-emoji">${esc(c.emoji)}</span>
+              <span class="spot-rank">#0${i + 1}</span>
+            </div>
+            <div class="spot-name">${esc(c.name)}</div>
+          </div>
+          <div>
+            <div class="spot-score" style="color:${z ? "var(--muted)" : tone(c.avg_probability)}">${z ? "—" : pct(c.avg_probability)}</div>
+            <div style="margin:8px 0 10px">${rail(c.avg_probability)}</div>
+            <div class="spot-foot">${c.buyers.toLocaleString("en-US")} buyers</div>
+          </div>
+        </button>`;
+      }).join("")}
+    </div>
+
+    <p class="section-label">All remaining categories (${rest.length})</p>
+    <div class="two-col-cats">
+      ${rest.map(c => {
+        const z = c.buyers === 0;
+        return `<button class="compact-cat ${z ? "zero" : ""}" data-v="${c.id}">
+          <span class="c-em">${esc(c.emoji)}</span>
+          <div>
+            <div class="c-title">${esc(c.name)}</div>
+            <div class="c-sub">${c.buyers.toLocaleString("en-US")} buyers</div>
+          </div>
+          ${rail(c.avg_probability)}
+          <span class="c-val" style="color:${z ? "var(--muted)" : tone(c.avg_probability)}">${z ? "—" : pct(c.avg_probability)}</span>
+        </button>`;
+      }).join("")}
+    </div>`;
+}
+
+async function showCategory() {
+  $("crumbBox").innerHTML = '<button class="back-link" data-v="all">← Overview</button>';
+  $("title").textContent = `${view.emoji} ${view.name}`;
+  $("summaryChip").innerHTML = `<span class="k">Buyers (${days}d)</span><span class="v">${view.buyers.toLocaleString("en-US")}</span>`;
+
+  loading();
+  try {
+    const r = await api(`/api/categories/${view.id}/customers?days=${days}&limit=500`);
+    list = r.customers;
+    drawCategory(r.total);
+  } catch (e) {
+    fail(e, showCategory);
+  }
+}
+
+function drawCategory(total) {
+  const n = list.length;
+  if (!n) {
+    $("main").innerHTML = `<div class="notice">No customers bought ${esc(view.name.toLowerCase())} in the past ${days} days.</div>`;
+    return;
+  }
+
+  const hi = list.filter(c => c.probability >= HI).length;
+  const lo = list.filter(c => c.probability < MID).length;
+  const mid = n - hi - lo;
+
+  $("main").innerHTML = `
+    <div class="cat-layout">
+      <div class="side-stack">
+        <div class="panel-box">
+          <h2>Likelihood breakdown</h2>
+          <div class="band-list">
+            <div class="band-item">
+              <span class="band-dot"><i style="background:var(--hi)"></i>High (${pct(HI)}+)</span>
+              <span class="band-num">${hi}</span>
+            </div>
+            <div class="band-item">
+              <span class="band-dot"><i style="background:var(--mid)"></i>Medium</span>
+              <span class="band-num">${mid}</span>
+            </div>
+            <div class="band-item">
+              <span class="band-dot"><i style="background:var(--lo)"></i>Low (&lt;${pct(MID)})</span>
+              <span class="band-num">${lo}</span>
+            </div>
+          </div>
+          <p class="c-sub" style="margin:12px 0 0">${total > n
+            ? `Showing top ${n.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} buyers`
+            : `Showing all ${n.toLocaleString("en-US")} buyers`}</p>
+        </div>
+      </div>
+
+      <div class="customer-card">
+        <div class="cust-item head">
+          <span>Rank</span>
+          <span>Customer ID</span>
+          <span>Probability</span>
+        </div>
+        ${list.map((c, i) => `
+          <button class="cust-item" data-u="${esc(c.customer_id)}">
+            <span class="c-sub">${i + 1}</span>
+            <span class="hash-id">${esc(shortId(c.customer_id))}</span>
+            <span class="score-pair">${rail(c.probability)}<b style="color:${tone(c.probability)}">${pct(c.probability)}</b></span>
+          </button>`).join("")}
+      </div>
+    </div>`;
+}
+
+async function copyText(text, btn, doneLabel) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const prev = btn.textContent;
+    btn.textContent = doneLabel;
+    setTimeout(() => { btn.textContent = prev; }, 1400);
+  } catch {
+    btn.textContent = "Copy failed";
+  }
+}
+
+async function detail(id) {
+  $("dr").innerHTML = '<div class="pulse" style="margin:40px 0"></div>';
+  $("ov").hidden = false;
+  try {
+    const d = await api(`/api/customers/${encodeURIComponent(id)}?category=${view.id}`);
+    const pr = d.probability;
+    const fmt = (v, n = 1) => Number(v).toLocaleString("en-US", { maximumFractionDigits: n });
+    const band = pr >= HI ? "High likelihood" : pr >= MID ? "Medium likelihood" : "Low likelihood";
+
+    $("dr").innerHTML = `
+      <div class="sheet-top">
+        <div>
+          <h2>Customer details</h2>
+          <span class="c-sub">${esc(d.emoji)} ${esc(d.name)}</span>
+        </div>
+        <button class="x-btn" data-x="1" aria-label="Close">×</button>
+      </div>
+
+      <div class="id-pill">${esc(d.customer_id)}</div>
+      <button class="outline-btn" id="cid">Copy ID</button>
+
+      <div class="banner-prob">
+        <div>
+          <div style="font-weight:600">Repurchase probability</div>
+          <div class="c-sub">${band}</div>
+        </div>
+        <div class="big-n" style="color:${tone(pr)}">${pct(pr)}</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-tile"><span>Purchases in category</span><b>${fmt(d.purchases_in_category, 0)}</b></div>
+        <div class="stat-tile"><span>Share of spend</span><b>${fmt(d.spend_share * 100, 0)}%</b></div>
+        <div class="stat-tile"><span>Last purchase</span><b>${fmt(d.days_since_last, 0)} days ago</b></div>
+        <div class="stat-tile"><span>Days between purchases</span><b>${fmt(d.avg_days_between, 0)}</b></div>
+        <div class="stat-tile full-span"><span>Avg. price (relative)</span><b>${fmt(d.avg_price, 3)}</b></div>
+      </div>`;
+
+    $("cid").onclick = () => copyText(d.customer_id, $("cid"), "Copied");
+    $("dr").querySelector(".x-btn").focus();
+  } catch (e) {
+    $("dr").innerHTML = `<button class="x-btn" data-x="1" aria-label="Close">×</button><div class="notice err" style="margin-top:16px">Couldn’t load customer: ${esc(e.message)}.</div>`;
+  }
+}
+
+const closeDrawer = () => { $("ov").hidden = true; };
+
+$("themeBtn").addEventListener("click", toggleTheme);
+
+document.addEventListener("click", e => {
+  if (e.target.id === "ov") return closeDrawer();
+  const target = e.target.closest("[data-d],[data-v],[data-u],[data-x]");
+  if (!target) return;
+  const ds = target.dataset;
+  if (ds.d) { days = +ds.d; load(); }
+  else if (ds.v) {
+    view = ds.v === "all" ? null : cats.find(c => c.id === +ds.v);
+    view ? showCategory() : showOverview();
+    scrollTo(0, 0);
+  } else if (ds.u) {
+    detail(ds.u);
+  } else if (ds.x) {
+    closeDrawer();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeDrawer();
+});
+
+initTheme();
+load();
+</script>
+</body>
+</html>

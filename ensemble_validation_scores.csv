@@ -1,0 +1,5 @@
+model,experiment,ROC-AUC,PR-AUC,LogLoss
+Soft-Voting Ensemble,"A: Basic, no tuning",0.7048462227669535,0.2615320346482444,0.3600797590881221
+Rank-Averaging Blend,"A: Basic, no tuning",0.7074123979448783,0.2679970401796691,
+Soft-Voting Ensemble,"B: All features, tuned",0.7547500444586979,0.3601179984519751,0.3384279832027911
+Rank-Averaging Blend,"B: All features, tuned",0.7551972384586387,0.36461650279578617,

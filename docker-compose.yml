@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_PATH=/code/data/training_data.db
+    volumes:
+      - ./training_data.db:/code/data/training_data.db:ro
+    restart: unless-stopped

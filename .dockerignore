@@ -1,0 +1,8 @@
+.venv
+.git
+__pycache__
+*.ipynb
+*.csv
+*.db
+Data
+export
