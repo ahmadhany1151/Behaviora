@@ -24,6 +24,8 @@
   --display: "Space Grotesk", "Trebuchet MS", "Segoe UI", sans-serif;
   --sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --topbar-h: 60px;
+  --side-w: 270px;
   color-scheme: light;
 }
 
@@ -79,7 +81,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 400 15px/1.5 var(--sans);
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   -webkit-font-smoothing: antialiased;
 }
@@ -97,16 +99,20 @@ button {
 
 /* Header Strip */
 .topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
 .topbar-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 13px clamp(16px, 4vw, 36px);
+  height: var(--topbar-h);
+  padding: 0 clamp(14px, 3vw, 28px);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -173,10 +179,154 @@ button {
 }
 
 /* Main Workspace */
-.wrap {
-  max-width: 1180px;
+/* Fixed left sidebar: segments */
+.sidebar {
+  position: fixed;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  left: 0;
+  bottom: 0;
+  width: var(--side-w);
+  z-index: 20;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 18px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.side-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 6px 10px 4px;
+}
+
+.side-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.side-item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  padding: 8px 10px;
+  transition: background-color 0.15s ease;
+}
+
+.side-item:hover {
+  background: var(--surface-tint);
+}
+
+.side-item.on {
+  background: var(--badge-bg);
+  border-left-color: var(--accent);
+  color: var(--badge-ink);
+}
+
+.side-item.zero {
+  opacity: 0.6;
+}
+
+.side-em {
+  font-size: 18px;
+  text-align: center;
+}
+
+.side-name {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.side-sub {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.side-item.on .side-sub {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.side-val {
+  font: 700 13px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.seg-dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
   margin: 0 auto;
-  padding: 28px clamp(16px, 4vw, 36px) 64px;
+}
+
+.side-total {
+  margin: 16px 10px 0;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter-row select {
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  max-width: 100%;
+}
+
+.cat-page .cust-cat {
+  display: none;
+}
+
+.cat-page .cust-item {
+  grid-template-columns: 54px 1fr minmax(130px, 38%);
+}
+
+.cust-cat {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cust-item.head .cust-cat {
+  font-size: 11px;
+}
+
+
+.side-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 10px 6px;
+}
+
+.wrap {
+  margin-left: var(--side-w);
+  max-width: 1180px;
+  padding: 28px clamp(16px, 3vw, 36px) 64px;
 }
 
 .page-head {
@@ -449,7 +599,7 @@ h1 {
 
 .cust-item {
   display: grid;
-  grid-template-columns: 54px 1fr minmax(130px, 38%);
+  grid-template-columns: 54px 1.3fr 1fr minmax(130px, 28%);
   gap: 14px;
   align-items: center;
   width: 100%;
@@ -480,7 +630,41 @@ button.cust-item:hover {
 
 .hash-id {
   font-family: var(--mono);
-  font-size: 13.5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 12px/1 var(--display);
+  letter-spacing: 0.02em;
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+}
+
+.who-text {
+  min-width: 0;
+}
+
+.cust-name {
+  display: block;
+  font-weight: 600;
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .score-pair {
@@ -650,6 +834,54 @@ button.cust-item:hover {
 }
 
 @media (max-width: 920px) {
+  .sidebar .side-label {
+    display: none;
+  }
+  .side-sep {
+    flex: none;
+    width: 1px;
+    height: auto;
+    margin: 4px 6px;
+  }
+  .sidebar {
+    --strip-h: 64px;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: var(--strip-h);
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .side-list {
+    flex-direction: row;
+    gap: 6px;
+    height: 100%;
+  }
+  .side-item {
+    width: auto;
+    flex: none;
+    border-left: 0;
+    border: 1px solid var(--line);
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .side-item.on {
+    border-color: var(--accent);
+  }
+  .side-sub,
+  .side-total {
+    display: none;
+  }
+  .side-name {
+    white-space: nowrap;
+  }
+  .wrap {
+    margin-left: 0;
+    margin-top: 64px;
+  }
   .spotlight-grid {
     grid-template-columns: 1fr;
   }
@@ -659,6 +891,9 @@ button.cust-item:hover {
 }
 
 @media (max-width: 680px) {
+  .seg button {
+    padding: 5px 9px;
+  }
   .two-col-cats {
     grid-template-columns: 1fr;
   }
@@ -670,6 +905,7 @@ button.cust-item:hover {
     grid-column: 1 / -1;
     order: 5;
   }
+  .cust-cat { display: none; }
   .cust-item {
     grid-template-columns: 42px 1fr minmax(100px, 42%);
     padding: 11px 14px;
@@ -697,6 +933,8 @@ button.cust-item:hover {
   </div>
 </header>
 
+<nav class="sidebar" id="side" aria-label="Segments"></nav>
+
 <main class="wrap">
   <div class="page-head">
     <div>
@@ -716,9 +954,21 @@ button.cust-item:hover {
 // Probability bands. Tune to match your model's score spread.
 const HI = 0.30, MID = 0.15;
 const WINDOWS = [[7, "7 days"], [30, "30 days"], [90, "90 days"]];
+// avg_price in the data is a relative value (~0.02 typical). Multiply to get an estimated dollar price.
+const PRICE_SCALE = 1000;
 const ALL = 180; // widest window the API accepts; keeps every category listed
 
-let days = 30, cats = [], view = null, list = [];
+let days = 30, cats = [];
+let view = { t: "home" };            // { t: "home" } | { t: "seg", key } | { t: "cat", id }
+let catData = new Map();             // catId -> { customers, total }
+let people = new Map(); // customer_id -> { id, byCat: Map(catId -> prob), best: {cat, p} }
+const SEGS = [
+  { key: "high", label: "High likelihood", color: "var(--hi)" },
+  { key: "mid",  label: "Medium likelihood", color: "var(--mid)" },
+  { key: "low",  label: "Low likelihood", color: "var(--lo)" }
+];
+const segHint = k => k === "high" ? `${pct(HI)} or more` : k === "mid" ? `${pct(MID)} – ${pct(HI)}` : `under ${pct(MID)}`;
+const bandOf = p => p >= HI ? "high" : p >= MID ? "mid" : "low";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({
@@ -727,6 +977,32 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({
 const pct = p => Math.round(p * 100) + "%";
 const tone = p => p >= HI ? "var(--hi)" : p >= MID ? "var(--mid)" : "var(--lo)";
 const shortId = id => id.slice(0, 8) + "…";
+
+// Fake English names, derived deterministically from the customer ID
+// (the same ID always gives the same name).
+const FIRST = ["James","Mary","Oliver","Emma","William","Olivia","Henry","Charlotte","Thomas","Amelia","George","Sophie","Edward","Grace","Samuel","Hannah","Daniel","Lucy","Benjamin","Ella","Joshua","Chloe","Alexander","Isabelle","Matthew","Megan","Nathan","Lily","Ryan","Alice","Jack","Ruby","Adam","Eleanor","Luke","Florence","Harry","Evie","Oscar","Freya","Callum","Poppy","Dominic","Rachel","Patrick","Natalie","Philip","Victoria","Sebastian","Harriet","Jonathan","Laura","Andrew","Katherine","Christopher","Jessica","Stephen","Rebecca","Simon","Claire","Edmund","Anna","Gregory","Helen","Timothy","Fiona","Peter","Diana","Martin","Joanna","Richard","Penelope","Robert","Imogen","Michael","Abigail","David","Beatrice","Anthony","Naomi","Joseph","Holly","Leonard","Molly"];
+const LAST = ["Smith","Johnson","Williams","Brown","Taylor","Davies","Wilson","Evans","Thomas","Roberts","Walker","Wright","Robinson","Thompson","White","Hughes","Edwards","Green","Hall","Wood","Harris","Lewis","Martin","Jackson","Clarke","Clark","Turner","Hill","Scott","Cooper","Morris","Ward","Moore","King","Watson","Baker","Harrison","Morgan","Patel","Young","Allen","Mitchell","James","Anderson","Phillips","Lee","Bell","Parker","Davis","Miller","Carter","Bennett","Cook","Collins","Murray","Foster","Ellis","Palmer","Hayes","Fisher","Grant","Hunt","Marshall","Shaw","Stevens","Price","Reid","Spencer","Crawford","Fletcher","Gibson","Holmes","Kelly","Lawrence","Mason","Newman","Owen","Powell","Rogers","Sutton","Tucker","Webb","Whitaker","Barnes","Chapman"];
+function hash32(str, seed) {
+  let h = 2166136261 ^ seed;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+  return h >>> 0;
+}
+const nameCache = new Map();
+function custName(id) {
+  id = String(id);
+  if (!nameCache.has(id)) {
+    const f = FIRST[hash32(id, 1) % FIRST.length];
+    const l = LAST[hash32(id, 7) % LAST.length];
+    const dom = ["gmail.com", "yahoo.com"][hash32(id, 13) % 2]; 
+    nameCache.set(id, { full: f + " " + l, initials: f[0] + l[0], email: (f + "." + l).toLowerCase() + "@" + dom });
+  }
+  return nameCache.get(id);
+}
+
 const rail = p => `<div class="rail"><i style="width:${p > 0 ? Math.max(3, p * 100) : 0}%;background:${tone(p)}"></i></div>`;
 
 function initTheme() {
@@ -785,13 +1061,105 @@ async function load() {
       id: a.id, name: a.name, emoji: a.emoji, avg_probability: 0, buyers: 0
     }).sort((a, b) => (b.buyers > 0) - (a.buyers > 0) || b.avg_probability - a.avg_probability);
 
-    if (view) view = cats.find(c => c.id === view.id) || null;
-    view ? await showCategory() : showOverview();
+    if (view.t === "cat" && !cats.some(c => c.id === view.id)) view = { t: "home" };
+
+    // Customers of every category that has buyers: feeds category pages and the segments.
+    const lists = await Promise.all(cats.filter(c => c.buyers > 0).map(c =>
+      api(`/api/categories/${c.id}/customers?days=${days}&limit=500`).then(r => [c, r])
+    ));
+    catData = new Map();
+    people = new Map();
+    for (const [c, r] of lists) {
+      catData.set(c.id, r);
+      for (const cu of r.customers) {
+        let person = people.get(cu.customer_id);
+        if (!person) {
+          person = { id: cu.customer_id, byCat: new Map(), best: null };
+          people.set(cu.customer_id, person);
+        }
+        person.byCat.set(c.id, cu.probability);
+        if (!person.best || cu.probability > person.best.p) person.best = { cat: c, p: cu.probability };
+      }
+    }
+    render();
   } catch (e) {
     fail(e, load);
   }
 }
 
+// One row per customer: their best category, or only the chosen category.
+function allRows(onlyCat) {
+  const out = [];
+  for (const person of people.values()) {
+    if (onlyCat) {
+      if (!person.byCat.has(onlyCat)) continue;
+      out.push({ id: person.id, cat: cats.find(c => c.id === onlyCat), p: person.byCat.get(onlyCat) });
+    } else {
+      out.push({ id: person.id, cat: person.best.cat, p: person.best.p });
+    }
+  }
+  return out;
+}
+
+function render() {
+  const globalRows = allRows(0);
+  const counts = { high: 0, mid: 0, low: 0 };
+  globalRows.forEach(r => counts[bandOf(r.p)]++);
+  drawSide(counts, globalRows.length);
+  if (view.t === "seg") showSegment();
+  else if (view.t === "cat") showCategory();
+  else showOverview();
+}
+
+function drawSide(counts, total) {
+  const el = $("side");
+  const top = el.scrollTop, left = el.scrollLeft;
+  el.innerHTML = `
+    <div class="side-list">
+      <button class="side-item ${view.t === "home" ? "on" : ""}" data-home="1" ${view.t === "home" ? 'aria-current="true"' : ""}>
+        <span class="side-em">🏠</span>
+        <span><span class="side-name">Overview</span><span class="side-sub">${total.toLocaleString("en-US")} customers</span></span>
+        <span></span>
+      </button>
+
+      <div class="side-sep"></div>
+      <p class="side-label">Segments</p>
+      ${SEGS.map(g => {
+        const on = view.t === "seg" && view.key === g.key;
+        return `<button class="side-item ${on ? "on" : ""}" data-s="${g.key}" ${on ? 'aria-current="true"' : ""}
+                style="${on ? `border-left-color:${g.color}` : ""}">
+          <span class="side-em"><i class="seg-dot" style="background:${g.color}"></i></span>
+          <span><span class="side-name">${g.label}</span><span class="side-sub">${segHint(g.key)}</span></span>
+          <span class="side-val" style="color:${g.color}">${counts[g.key].toLocaleString("en-US")}</span>
+        </button>`;
+      }).join("")}
+    </div>`;
+  el.scrollTop = top; el.scrollLeft = left;
+  const act = el.querySelector(".side-item.on");
+  if (act && el.scrollWidth > el.clientWidth) act.scrollIntoView({ inline: "center", block: "nearest" });
+}
+
+// customer row (shared by segment and category pages)
+function custRow(id, cat, p, rank) {
+  const nm = custName(id);
+  return `
+    <button class="cust-item" data-u="${esc(id)}" data-c="${cat.id}">
+      <span class="c-sub">${rank}</span>
+      <span class="who"><span class="avatar" aria-hidden="true">${esc(nm.initials)}</span><span class="who-text"><span class="cust-name">${esc(nm.full)}</span><span class="hash-id">${esc(shortId(id))}</span></span></span>
+      <span class="cust-cat">${esc(cat.emoji)} ${esc(cat.name)}</span>
+      <span class="score-pair">${rail(p)}<b style="color:${tone(p)}">${pct(p)}</b></span>
+    </button>`;
+}
+
+const custHead = `
+  <div class="cust-item head">
+    <span>Rank</span>
+    <span>Customer</span>
+    <span class="cust-cat">Category</span>
+    <span>Probability</span>
+  </div>`;
+
+/* ---------- Overview (categories) ---------- */
 function showOverview() {
   $("crumbBox").innerHTML = "";
   $("title").textContent = "Behaviora";
@@ -807,7 +1175,7 @@ function showOverview() {
     <div class="spotlight-grid">
       ${topThree.map((c, i) => {
         const z = c.buyers === 0;
-        return `<button class="spot-card" data-v="${c.id}" style="border-top-color:${z ? "var(--line)" : tone(c.avg_probability)}">
+        return `<button class="spot-card" data-cat="${c.id}" style="border-top-color:${z ? "var(--line)" : tone(c.avg_probability)}">
           <div>
             <div class="spot-top">
               <span class="spot-emoji">${esc(c.emoji)}</span>
@@ -828,7 +1196,7 @@ function showOverview() {
     <div class="two-col-cats">
       ${rest.map(c => {
         const z = c.buyers === 0;
-        return `<button class="compact-cat ${z ? "zero" : ""}" data-v="${c.id}">
+        return `<button class="compact-cat ${z ? "zero" : ""}" data-cat="${c.id}">
           <span class="c-em">${esc(c.emoji)}</span>
           <div>
             <div class="c-title">${esc(c.name)}</div>
@@ -841,30 +1209,23 @@ function showOverview() {
     </div>`;
 }
 
-async function showCategory() {
-  $("crumbBox").innerHTML = '<button class="back-link" data-v="all">← Overview</button>';
-  $("title").textContent = `${view.emoji} ${view.name}`;
-  $("summaryChip").innerHTML = `<span class="k">Buyers (${days}d)</span><span class="v">${view.buyers.toLocaleString("en-US")}</span>`;
+/* ---------- Category page ---------- */
+function showCategory() {
+  const c = cats.find(x => x.id === view.id);
+  const r = catData.get(view.id) || { customers: [], total: 0 };
+  const list = r.customers, total = r.total, n = list.length;
 
-  loading();
-  try {
-    const r = await api(`/api/categories/${view.id}/customers?days=${days}&limit=500`);
-    list = r.customers;
-    drawCategory(r.total);
-  } catch (e) {
-    fail(e, showCategory);
-  }
-}
+  $("crumbBox").innerHTML = '<button class="back-link" data-home="1">← Overview</button>';
+  $("title").textContent = `${c.emoji} ${c.name}`;
+  $("summaryChip").innerHTML = `<span class="k">Buyers (${days}d)</span><span class="v">${c.buyers.toLocaleString("en-US")}</span>`;
 
-function drawCategory(total) {
-  const n = list.length;
   if (!n) {
-    $("main").innerHTML = `<div class="notice">No customers bought ${esc(view.name.toLowerCase())} in the past ${days} days.</div>`;
+    $("main").innerHTML = `<div class="notice">No customers bought ${esc(c.name.toLowerCase())} in the past ${days} days.</div>`;
     return;
   }
 
-  const hi = list.filter(c => c.probability >= HI).length;
-  const lo = list.filter(c => c.probability < MID).length;
+  const hi = list.filter(x => x.probability >= HI).length;
+  const lo = list.filter(x => x.probability < MID).length;
   const mid = n - hi - lo;
 
   $("main").innerHTML = `
@@ -892,19 +1253,31 @@ function drawCategory(total) {
         </div>
       </div>
 
-      <div class="customer-card">
-        <div class="cust-item head">
-          <span>Rank</span>
-          <span>Customer ID</span>
-          <span>Probability</span>
-        </div>
-        ${list.map((c, i) => `
-          <button class="cust-item" data-u="${esc(c.customer_id)}">
-            <span class="c-sub">${i + 1}</span>
-            <span class="hash-id">${esc(shortId(c.customer_id))}</span>
-            <span class="score-pair">${rail(c.probability)}<b style="color:${tone(c.probability)}">${pct(c.probability)}</b></span>
-          </button>`).join("")}
+      <div class="customer-card cat-page">
+        ${custHead}
+        ${list.map((x, i) => custRow(x.customer_id, c, x.probability, i + 1)).join("")}
       </div>
+    </div>`;
+}
+
+/* ---------- Segment page ---------- */
+function showSegment() {
+  const g = SEGS.find(x => x.key === view.key);
+  const list = allRows(0).filter(r => bandOf(r.p) === view.key).sort((x, y) => y.p - x.p);
+
+  $("crumbBox").innerHTML = "";
+  $("title").textContent = g.label + " customers";
+  $("summaryChip").innerHTML = `<span class="k">Customers (${days}d)</span><span class="v" style="color:${g.color}">${list.length.toLocaleString("en-US")}</span>`;
+
+  if (!list.length) {
+    $("main").innerHTML = `<div class="notice">No ${g.label.toLowerCase()} customers in the past ${days} days.</div>`;
+    return;
+  }
+
+  $("main").innerHTML = `
+    <div class="customer-card">
+      ${custHead}
+      ${list.map((r, i) => custRow(r.id, r.cat, r.p, i + 1)).join("")}
     </div>`;
 }
 
@@ -919,26 +1292,26 @@ async function copyText(text, btn, doneLabel) {
   }
 }
 
-async function detail(id) {
+async function detail(id, catId) {
   $("dr").innerHTML = '<div class="pulse" style="margin:40px 0"></div>';
   $("ov").hidden = false;
   try {
-    const d = await api(`/api/customers/${encodeURIComponent(id)}?category=${view.id}`);
+    const d = await api(`/api/customers/${encodeURIComponent(id)}?category=${catId}`);
     const pr = d.probability;
     const fmt = (v, n = 1) => Number(v).toLocaleString("en-US", { maximumFractionDigits: n });
+    const usd = v => Number(v).toLocaleString("en-US", { style: "currency", currency: "USD" });
     const band = pr >= HI ? "High likelihood" : pr >= MID ? "Medium likelihood" : "Low likelihood";
 
     $("dr").innerHTML = `
       <div class="sheet-top">
         <div>
-          <h2>Customer details</h2>
+          <h2>${esc(custName(d.customer_id).full)}</h2>
           <span class="c-sub">${esc(d.emoji)} ${esc(d.name)}</span>
         </div>
         <button class="x-btn" data-x="1" aria-label="Close">×</button>
       </div>
 
       <div class="id-pill">${esc(d.customer_id)}</div>
-      <button class="outline-btn" id="cid">Copy ID</button>
 
       <div class="banner-prob">
         <div>
@@ -949,14 +1322,14 @@ async function detail(id) {
       </div>
 
       <div class="stats-grid">
+        <div class="stat-tile full-span"><span>Email</span><b style="font-size:15px;word-break:break-all">${esc(custName(d.customer_id).email)}</b></div>
         <div class="stat-tile"><span>Purchases in category</span><b>${fmt(d.purchases_in_category, 0)}</b></div>
         <div class="stat-tile"><span>Share of spend</span><b>${fmt(d.spend_share * 100, 0)}%</b></div>
         <div class="stat-tile"><span>Last purchase</span><b>${fmt(d.days_since_last, 0)} days ago</b></div>
         <div class="stat-tile"><span>Days between purchases</span><b>${fmt(d.avg_days_between, 0)}</b></div>
-        <div class="stat-tile full-span"><span>Avg. price (relative)</span><b>${fmt(d.avg_price, 3)}</b></div>
+        <div class="stat-tile full-span"><span>Total spend in this category (est.)</span><b>${usd(d.purchases_in_category * d.avg_price * PRICE_SCALE)}</b></div>
       </div>`;
 
-    $("cid").onclick = () => copyText(d.customer_id, $("cid"), "Copied");
     $("dr").querySelector(".x-btn").focus();
   } catch (e) {
     $("dr").innerHTML = `<button class="x-btn" data-x="1" aria-label="Close">×</button><div class="notice err" style="margin-top:16px">Couldn’t load customer: ${esc(e.message)}.</div>`;
@@ -969,19 +1342,15 @@ $("themeBtn").addEventListener("click", toggleTheme);
 
 document.addEventListener("click", e => {
   if (e.target.id === "ov") return closeDrawer();
-  const target = e.target.closest("[data-d],[data-v],[data-u],[data-x]");
+  const target = e.target.closest("[data-d],[data-s],[data-cat],[data-home],[data-u],[data-x]");
   if (!target) return;
   const ds = target.dataset;
   if (ds.d) { days = +ds.d; load(); }
-  else if (ds.v) {
-    view = ds.v === "all" ? null : cats.find(c => c.id === +ds.v);
-    view ? showCategory() : showOverview();
-    scrollTo(0, 0);
-  } else if (ds.u) {
-    detail(ds.u);
-  } else if (ds.x) {
-    closeDrawer();
-  }
+  else if (ds.s) { view = { t: "seg", key: ds.s }; render(); scrollTo(0, 0); }
+  else if (ds.cat) { view = { t: "cat", id: +ds.cat }; render(); scrollTo(0, 0); }
+  else if (ds.home) { view = { t: "home" }; render(); scrollTo(0, 0); }
+  else if (ds.u) { detail(ds.u, ds.c); }
+  else if (ds.x) { closeDrawer(); }
 });
 
 document.addEventListener("keydown", e => {
